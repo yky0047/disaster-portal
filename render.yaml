@@ -1,0 +1,30 @@
+# Render reads this file to create the backend service automatically ("Blueprint").
+services:
+  - type: web
+    name: disaster-portal-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: JWT_SECRET
+        generateValue: true
+      - key: R2_BUCKET
+        value: disaster-videos
+      - key: DATABASE_URL
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: MODAL_START_URL
+        sync: false
+      - key: WORKER_SHARED_SECRET
+        sync: false

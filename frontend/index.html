@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Disaster Management</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="brand">
+      <img class="brand-logo" src="img/logo.png" alt="">
+      <h1>Disaster Management</h1>
+    </div>
+    <p class="login-sub">Portal and drone interface for rescue teams</p>
+
+    <form id="login-form" autocomplete="on">
+      <label>Username
+        <input id="username" name="username" autocomplete="username" required autofocus>
+      </label>
+      <label>Password
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="btn primary wide" type="submit" id="login-btn">Sign in</button>
+      <p class="form-error" id="login-error" role="alert"></p>
+    </form>
+
+    <div class="login-roles">
+      <div><strong>Rescue operator</strong><span>Main view: map, live drone video, detections</span></div>
+      <div><strong>Office administrator</strong><span>Main view + Data view for the whole disaster</span></div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { api, saveSession, session } from './js/api.js';
+    import { hydrateIcons } from './js/icons.js';
+    hydrateIcons();
+    if (session()) location.href = 'app.html';
+
+    const form = document.getElementById('login-form');
+    const err = document.getElementById('login-error');
+    const btn = document.getElementById('login-btn');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      err.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+      const slow = setTimeout(() => { btn.textContent = 'Waking up the server (up to 1 min)…'; }, 4000);
+      try {
+        const s = await api('/api/login', { method: 'POST', auth: false, body: {
+          username: document.getElementById('username').value,
+          password: document.getElementById('password').value } });
+        saveSession(s);
+        location.href = 'app.html';
+      } catch (ex) {
+        err.textContent = ex.message;
+      } finally {
+        clearTimeout(slow);
+        btn.disabled = false;
+        btn.textContent = 'Sign in';
+      }
+    });
+  </script>
+</body>
+</html>
