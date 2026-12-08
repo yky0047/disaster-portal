@@ -11,3 +11,4 @@ node_modules/
 *.mp4
 *.mov
 runs/
+.idea/
